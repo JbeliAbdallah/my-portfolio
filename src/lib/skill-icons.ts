@@ -13,6 +13,7 @@ import {
   SiHtml5,
   SiCss,
   SiGit,
+  SiGithub,
   SiDocker,
   SiLinux,
   SiPython,
@@ -21,6 +22,9 @@ import {
   SiFlutter,
   SiDart,
   SiFigma,
+  SiVercel,
+  SiCloudinary,
+  SiPostman,
 } from "react-icons/si";
 
 import { FaCode } from "react-icons/fa";
@@ -40,6 +44,7 @@ export const skillIcons = {
   html5: SiHtml5,
   css: SiCss,
   git: SiGit,
+  github: SiGithub,
   docker: SiDocker,
   linux: SiLinux,
   python: SiPython,
@@ -48,6 +53,9 @@ export const skillIcons = {
   flutter: SiFlutter,
   dart: SiDart,
   figma: SiFigma,
+  vercel: SiVercel,
+  cloudinary: SiCloudinary,
+  postman: SiPostman,
 } as const;
 
 export type SkillIconName = keyof typeof skillIcons;
@@ -64,15 +72,16 @@ export const skillIconOptions = [
   { value: "typescript", label: "TypeScript" },
   { value: "javascript", label: "JavaScript" },
   { value: "nodedotjs", label: "Node.js" },
-  { value: "express", label: "Express" },
+  { value: "express", label: "Express.js" },
   { value: "prisma", label: "Prisma" },
   { value: "postgresql", label: "PostgreSQL" },
   { value: "mysql", label: "MySQL" },
   { value: "mongodb", label: "MongoDB" },
   { value: "tailwindcss", label: "Tailwind CSS" },
   { value: "html5", label: "HTML5" },
-  { value: "css", label: "CSS" },
+  { value: "css", label: "CSS3" },
   { value: "git", label: "Git" },
+  { value: "github", label: "GitHub" },
   { value: "docker", label: "Docker" },
   { value: "linux", label: "Linux" },
   { value: "python", label: "Python" },
@@ -81,4 +90,7 @@ export const skillIconOptions = [
   { value: "flutter", label: "Flutter" },
   { value: "dart", label: "Dart" },
   { value: "figma", label: "Figma" },
+  { value: "vercel", label: "Vercel" },
+  { value: "cloudinary", label: "Cloudinary" },
+  { value: "postman", label: "Postman" },
 ];

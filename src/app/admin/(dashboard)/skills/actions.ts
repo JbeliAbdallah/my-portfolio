@@ -29,6 +29,19 @@ export async function createSkill(formData: FormData) {
     redirect(`/admin/skills/new?error=${encodeURIComponent(result.error)}`);
   }
 
+  const existingSkill = await prisma.skill.findFirst({
+    where: {
+      name: {
+        equals: result.data.name,
+        mode: "insensitive",
+      },
+    },
+  });
+
+  if (existingSkill) {
+    redirect("/admin/skills/new?error=Skill already exists.");
+  }
+
   await prisma.skill.create({
     data: result.data,
   });
@@ -48,6 +61,22 @@ export async function updateSkill(id: string, formData: FormData) {
     redirect(
       `/admin/skills/${id}/edit?error=${encodeURIComponent(result.error)}`,
     );
+  }
+
+  const existingSkill = await prisma.skill.findFirst({
+    where: {
+      name: {
+        equals: result.data.name,
+        mode: "insensitive",
+      },
+      NOT: {
+        id,
+      },
+    },
+  });
+
+  if (existingSkill) {
+    redirect(`/admin/skills/${id}/edit?error=Skill already exists.`);
   }
 
   await prisma.skill.update({

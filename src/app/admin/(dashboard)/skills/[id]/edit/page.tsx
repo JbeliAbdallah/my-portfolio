@@ -44,8 +44,28 @@ export default async function EditSkillPage({ params, searchParams }: Props) {
       >
         <Field label="Name" name="name" defaultValue={skill.name} required />
 
-        <Field label="Category" name="category" defaultValue={skill.category} />
+        <div>
+          <label
+            htmlFor="category"
+            className="mb-2 block text-sm text-zinc-300"
+          >
+            Category
+          </label>
 
+          <select
+            id="category"
+            name="category"
+            defaultValue={skill.category ?? "Frontend"}
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none transition focus:border-zinc-500"
+          >
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+            <option value="Database">Database</option>
+            <option value="Tools">Tools</option>
+            <option value="Deployment">Deployment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
         <Field
           label="Level (%)"
           name="level"
