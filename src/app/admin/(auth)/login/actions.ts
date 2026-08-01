@@ -13,7 +13,7 @@ export async function login(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return;
+    redirect("/admin/login?error=Please enter your email and password.");
   }
 
   const admin = await prisma.admin.findUnique({
@@ -21,15 +21,14 @@ export async function login(formData: FormData) {
   });
 
   if (!admin) {
-    return;
+    redirect("/admin/login?error=Invalid email or password.");
   }
 
   const passwordIsValid = await bcrypt.compare(password, admin.passwordHash);
 
   if (!passwordIsValid) {
-    return;
+    redirect("/admin/login?error=Invalid email or password.");
   }
-
   await createSession({
     adminId: admin.id,
     email: admin.email,

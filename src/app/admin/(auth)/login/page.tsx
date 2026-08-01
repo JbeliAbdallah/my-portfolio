@@ -1,56 +1,74 @@
 import { login } from "./actions";
+import LoginButton from "@/components/ui/LoginButton";
+import Input from "@/components/ui/Input";
+type Props = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
 
-export default function AdminLoginPage() {
+export default async function AdminLoginPage({ searchParams }: Props) {
+  const { error } = await searchParams;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#06141B] px-4">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#3B82F620,transparent_60%)]" />
+
       <form
         action={login}
-        className="w-full max-w-md space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-8"
+        className="relative w-full max-w-sm rounded-3xl border border-[#4A5C6A] bg-[#11212D]/95 p-10 shadow-2xl backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1"
       >
-        <div>
-          <h1 className="text-2xl font-bold text-white">Admin Login</h1>
-          <p className="mt-2 text-sm text-zinc-400">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-[#CCD0CF]">Welcome Back</h1>
+
+          <p className="mt-2 text-sm text-[#9BA8AB]">
             Sign in to manage your portfolio.
           </p>
         </div>
 
-        <div>
-          <label htmlFor="email" className="mb-2 block text-sm text-zinc-300">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-zinc-500"
-          />
+        {error && (
+          <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
+          </div>
+        )}
+
+        <div className="space-y-5">
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm text-[#CCD0CF]"
+            >
+              Email
+            </label>
+
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm text-[#CCD0CF]"
+            >
+              Password
+            </label>
+
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm text-zinc-300"
-          >
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-zinc-500"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-white px-4 py-3 font-medium text-black hover:bg-zinc-200"
-        >
-          Sign in
-        </button>
+        <LoginButton />
       </form>
     </main>
   );
