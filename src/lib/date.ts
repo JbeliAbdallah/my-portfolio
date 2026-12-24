@@ -4,6 +4,7 @@ export function formatMonthYear(date: Date | string | null | undefined) {
   return new Intl.DateTimeFormat("en", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   }).format(new Date(date));
 }
 
@@ -14,12 +15,12 @@ export function formatDateRange(
 ) {
   const startText = formatMonthYear(start);
 
-  const endText = isCurrent ? "Present" : end ? formatMonthYear(end) : "";
+  const endText = isCurrent ? "present" : end ? formatMonthYear(end) : "";
 
   if (!startText) return endText;
   if (!endText) return startText;
 
-  return `${startText} — ${endText}`;
+  return `${startText} to ${endText}`;
 }
 
 export function formatDateTime(date: Date | string) {

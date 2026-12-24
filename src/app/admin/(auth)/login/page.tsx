@@ -44,6 +44,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
             <Input
               id="email"
               name="email"
+              label="Email"
               type="email"
               placeholder="Enter your email"
               required
@@ -61,6 +62,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
             <Input
               id="password"
               name="password"
+              label="Password"
               type="password"
               placeholder="Enter your password"
               required

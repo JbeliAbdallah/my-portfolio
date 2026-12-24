@@ -9,7 +9,7 @@ export default function ContactSubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-full bg-white px-7 py-3 font-medium text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+      className="button-primary disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? "Sending..." : "Send message"}
     </button>

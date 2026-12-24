@@ -1,65 +1,56 @@
-import Image from "next/image";
-import { getSocialIcon } from "@/lib/social-icons";
-
-type SocialLink = {
-  id: string;
-  platform: string;
-  url: string;
-};
+import { availability } from "@/content/recruiter";
+import SocialLinks from "./SocialLinks";
 
 type FooterProps = {
   siteName: string;
-  logoUrl: string | null;
-  socialLinks: SocialLink[];
+  email: string | null;
+  links: { href: string; label: string }[];
+  socialLinks: { id: string; platform: string; url: string }[];
 };
 
 export default function Footer({
   siteName,
-  logoUrl,
+  email,
+  links,
   socialLinks,
 }: FooterProps) {
   return (
-    <footer className="px-6 py-10 lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <a href="#home" className="font-semibold text-white">
-            {logoUrl ? (
-              <Image
-                src={logoUrl}
-                alt={siteName}
-                width={160}
-                height={48}
-                className="h-10 w-auto object-contain"
-              />
-            ) : (
-              siteName
-            )}
-          </a>
+    <footer className="border-t border-line px-5 pt-12 pb-24 sm:px-8 sm:pb-12">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1.3fr]">
+          <div>
+            <p className="text-xl font-bold">{siteName}</p>
+            <p className="mt-2 text-muted">{availability}</p>
+          </div>
 
-          <p className="mt-2 text-sm text-zinc-500">
-            © {new Date().getFullYear()} {siteName}. All rights reserved.
-          </p>
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-6">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center font-medium transition-colors hover:text-teal"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            {email && (
+              <a href={`mailto:${email}`} className="text-link break-all">
+                {email}
+              </a>
+            )}
+            <SocialLinks links={socialLinks} />
+          </div>
         </div>
 
-        {socialLinks.length > 0 && (
-          <div className="flex flex-wrap gap-5">
-            {socialLinks.map((socialLink) => (
-              <a
-                key={socialLink.id}
-                href={socialLink.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-zinc-500 transition hover:text-white"
-                aria-label={socialLink.platform}
-              >
-                {(() => {
-                  const Icon = getSocialIcon(socialLink.platform);
-                  return <Icon className="h-5 w-5" />;
-                })()}
-              </a>
-            ))}
-          </div>
-        )}
+        <p className="mt-10 text-muted">
+          © {new Date().getFullYear()} {siteName}
+        </p>
       </div>
     </footer>
   );

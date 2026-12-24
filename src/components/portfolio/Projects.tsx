@@ -1,3 +1,5 @@
+import RouteDemo from "./RouteDemo";
+
 type Project = {
   id: string;
   title: string;
@@ -7,121 +9,124 @@ type Project = {
   liveUrl: string | null;
   githubUrl: string | null;
   technologies: string[];
-  featured: boolean;
 };
 
 type ProjectsProps = {
   projects: Project[];
 };
 
+// This project has no public demo, so the page shows its routing idea instead.
+const routeProjectSlug = "bio-waste-collection";
+
 export default function Projects({ projects }: ProjectsProps) {
   if (projects.length === 0) {
     return null;
   }
 
+  const hasVisual = (project: Project) =>
+    project.slug === routeProjectSlug || Boolean(project.imageUrl);
+  const visual = projects.filter(hasVisual);
+  const textOnly = projects.filter((project) => !hasVisual(project));
+
   return (
-    <section
-      id="projects"
-      className="border-b border-white/10 px-6 py-24 sm:py-32 lg:px-8"
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium uppercase tracking-[0.3em] text-violet-400">
-            Projects
-          </p>
+    <section id="projects" className="bg-surface px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          Projects
+        </h2>
 
-          <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-            Selected work.
-          </h2>
-
-          <p className="mt-6 text-lg leading-8 text-zinc-400">
-            A selection of projects I&apos;ve built, designed, and worked on.
-          </p>
-        </div>
-
-        <div className="mt-16 grid gap-8 lg:grid-cols-2">
-          {projects.map((project) => (
+        <div className="mt-12 space-y-20 sm:space-y-28">
+          {visual.map((project, index) => (
             <article
               key={project.id}
-              className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition hover:border-white/20"
+              className={`reveal grid gap-8 ${index === 0 ? "items-start" : "items-center"} lg:gap-14 ${index % 2 ? "lg:grid-cols-[1.25fr_1fr]" : "lg:grid-cols-[1fr_1.25fr]"}`}
             >
-              {project.imageUrl ? (
-                <div className="aspect-[16/10] overflow-hidden border-b border-white/10 bg-zinc-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+              <ProjectText project={project} />
+
+              <div className={index % 2 ? "lg:order-first" : ""}>
+                {project.slug === routeProjectSlug ? (
+                  <RouteDemo />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    src={project.imageUrl!}
+                    alt={`Screenshot of ${project.title}`}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full rounded-2xl border border-line object-cover object-top"
                   />
-                </div>
-              ) : (
-                <div className="flex aspect-[16/10] items-center justify-center border-b border-white/10 bg-gradient-to-br from-violet-500/20 via-zinc-900 to-blue-500/10">
-                  <span className="text-6xl font-bold text-white/10">
-                    {project.title.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              )}
-
-              <div className="p-7 sm:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <h3 className="text-2xl font-semibold text-white">
-                    {project.title}
-                  </h3>
-
-                  {project.featured && (
-                    <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-xs font-medium text-violet-300">
-                      Featured
-                    </span>
-                  )}
-                </div>
-
-                <p className="mt-4 leading-7 text-zinc-400">
-                  {project.description}
-                </p>
-
-                {project.technologies.length > 0 && (
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {project.technologies.map((technology) => (
-                      <span
-                        key={technology}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300"
-                      >
-                        {technology}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {(project.liveUrl || project.githubUrl) && (
-                  <div className="mt-8 flex flex-wrap gap-4">
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-zinc-200"
-                      >
-                        View live ↗
-                      </a>
-                    )}
-
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
-                      >
-                        View code ↗
-                      </a>
-                    )}
-                  </div>
                 )}
               </div>
             </article>
           ))}
         </div>
+
+        {textOnly.length > 0 && (
+          <div
+            className={`grid gap-12 md:grid-cols-2 lg:gap-14 ${visual.length > 0 ? "mt-20 sm:mt-28" : ""}`}
+          >
+            {textOnly.map((project) => (
+              <article key={project.id} className="reveal">
+                <ProjectText project={project} />
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
+  );
+}
+
+function ProjectText({ project }: { project: Project }) {
+  const [lead, ...details] = project.description
+    .split(/\n+/)
+    .filter((line) => line.trim());
+
+  return (
+    <div>
+      <h3 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+        {project.title}
+      </h3>
+
+      <p className="mt-4 text-lg leading-relaxed">{lead}</p>
+
+      {details.map((line) => (
+        <p key={line} className="mt-3 leading-relaxed text-muted">
+          {line}
+        </p>
+      ))}
+
+      {project.technologies.length > 0 && (
+        <p className="mt-5 font-medium text-teal">
+          {project.technologies.join(", ")}
+        </p>
+      )}
+
+      {(project.liveUrl || project.githubUrl) && (
+        <div className="mt-5 flex flex-wrap gap-3">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Visit ${project.title}`}
+              className="button-primary"
+            >
+              Visit site
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`View the code of ${project.title}`}
+              className="button-secondary"
+            >
+              View code
+            </a>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

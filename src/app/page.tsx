@@ -8,9 +8,13 @@ import Skills from "@/components/portfolio/Skills";
 import Projects from "@/components/portfolio/Projects";
 import Experience from "@/components/portfolio/Experience";
 import Education from "@/components/portfolio/Education";
+import Competition from "@/components/portfolio/Competition";
 import Courses from "@/components/portfolio/Courses";
 import Videos from "@/components/portfolio/Videos";
 import Contact from "@/components/portfolio/Contact";
+import Teaching from "@/components/portfolio/Teaching";
+import Community from "@/components/portfolio/Community";
+import BackToTop from "@/components/portfolio/BackToTop";
 import Footer from "@/components/portfolio/Footer";
 
 export default async function Home({
@@ -84,53 +88,80 @@ export default async function Home({
 
   const fullName = profile?.fullName || "Your Name";
 
+  const [intro, ...aboutParagraphs] = (profile?.bio ?? "")
+    .split(/\n+/)
+    .filter((paragraph) => paragraph.trim());
+
+  const youtubeUrl =
+    socialLinks.find((link) => link.platform === "YouTube")?.url ?? null;
+
+  const navLinks = [
+    projects.length > 0 && { href: "#projects", label: "Projects" },
+    experiences.length > 0 && { href: "#experience", label: "Experience" },
+    skills.length > 0 && { href: "#skills", label: "Skills" },
+    { href: "#teaching", label: "Teaching" },
+    education.length > 0 && { href: "#education", label: "Education" },
+    { href: "#contact", label: "Contact" },
+  ].filter((link) => link !== false);
+
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
-      <Navbar siteName={siteName} logoUrl={settings?.logoUrl ?? null} />
-
-      <Hero
-        fullName={fullName}
-        headline={profile?.headline ?? null}
-        bio={profile?.bio ?? null}
-        location={profile?.location ?? null}
-        cvUrl={profile?.cvUrl ?? null}
-        socialLinks={socialLinks}
+    <div className="site min-h-screen bg-paper text-ink">
+      <Navbar
+        siteName={siteName}
+        logoUrl={settings?.logoUrl ?? null}
+        links={navLinks}
       />
 
-      <About
-        fullName={fullName}
-        bio={profile?.bio ?? null}
-        location={profile?.location ?? null}
-        email={profile?.email ?? null}
-        phone={profile?.phone ?? null}
-        avatarUrl={profile?.avatarUrl ?? null}
-      />
+      <main>
+        <Hero
+          fullName={fullName}
+          headline={profile?.headline ?? null}
+          intro={intro ?? null}
+          location={profile?.location ?? null}
+          avatarUrl={profile?.avatarUrl ?? null}
+          cvUrl={profile?.cvUrl ?? null}
+          hasProjects={projects.length > 0}
+          socialLinks={socialLinks}
+        />
 
-      <Services services={services} />
+        <Projects projects={projects} />
 
-      <Skills skills={skills} />
+        <Experience experiences={experiences} />
 
-      <Projects projects={projects} />
+        <Skills skills={skills} />
 
-      <Experience experiences={experiences} />
+        <Services services={services} />
 
-      <Education education={education} />
+        <Teaching youtubeUrl={youtubeUrl} />
 
-      <Courses courses={courses} />
+        <Competition />
 
-      <Videos videos={videos} />
+        <Courses courses={courses} />
 
-      <Contact
-        email={profile?.email ?? null}
-        contactSuccess={contactSuccess}
-        contactError={contactError}
-      />
+        <Videos videos={videos} />
+
+        <Education education={education} />
+
+        <Community />
+
+        <About paragraphs={aboutParagraphs} />
+
+        <Contact
+          email={profile?.email ?? null}
+          socialLinks={socialLinks}
+          contactSuccess={contactSuccess}
+          contactError={contactError}
+        />
+      </main>
 
       <Footer
         siteName={siteName}
-        logoUrl={settings?.logoUrl ?? null}
+        email={profile?.email ?? null}
+        links={navLinks}
         socialLinks={socialLinks}
       />
-    </main>
+
+      <BackToTop />
+    </div>
   );
 }

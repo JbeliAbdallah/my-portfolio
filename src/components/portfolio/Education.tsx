@@ -1,15 +1,16 @@
-type EducationItem = {
-  id: string;
-  institution: string;
-  degree: string;
-  field: string | null;
-  description: string | null;
-  startDate: Date | null;
-  endDate: Date | null;
-};
+import { formatDateRange } from "@/lib/date";
+import Section from "./Section";
 
 type EducationProps = {
-  education: EducationItem[];
+  education: {
+    id: string;
+    institution: string;
+    degree: string;
+    field: string | null;
+    description: string | null;
+    startDate: Date | null;
+    endDate: Date | null;
+  }[];
 };
 
 export default function Education({ education }: EducationProps) {
@@ -18,76 +19,30 @@ export default function Education({ education }: EducationProps) {
   }
 
   return (
-    <section
-      id="education"
-      className="border-b border-white/10 px-6 py-24 sm:py-32 lg:px-8"
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium uppercase tracking-[0.3em] text-violet-400">
-            Education
-          </p>
-
-          <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-            Learning and growth.
-          </h2>
-
-          <p className="mt-6 text-lg leading-8 text-zinc-400">
-            My academic background and the foundations behind my work.
-          </p>
-        </div>
-
-        <div className="mt-16 grid gap-6 lg:grid-cols-2">
-          {education.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 sm:p-8"
-            >
-              <p className="text-sm font-medium text-violet-300">
-                {formatEducationPeriod(item.startDate, item.endDate)}
-              </p>
-
-              <h3 className="mt-5 text-2xl font-semibold text-white">
-                {item.degree}
-              </h3>
-
-              {item.field && <p className="mt-2 text-zinc-300">{item.field}</p>}
-
-              <p className="mt-4 font-medium text-zinc-400">
-                {item.institution}
-              </p>
-
-              {item.description && (
-                <p className="mt-5 whitespace-pre-line leading-7 text-zinc-500">
-                  {item.description}
-                </p>
+    <Section id="education" title="Education">
+      <ol className="space-y-10">
+        {education.map((item) => (
+          <li key={item.id} className="reveal">
+            <h3 className="text-xl font-bold sm:text-2xl">
+              {item.degree}
+              {item.field && `, ${item.field}`}
+            </h3>
+            <p className="mt-1 font-medium text-teal">{item.institution}</p>
+            <p className="mt-1 text-muted">
+              {formatDateRange(
+                item.startDate,
+                item.endDate,
+                Boolean(item.startDate) && !item.endDate,
               )}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+            </p>
+            {item.description && (
+              <p className="mt-4 max-w-2xl leading-relaxed whitespace-pre-line">
+                {item.description}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
-}
-
-function formatEducationPeriod(startDate: Date | null, endDate: Date | null) {
-  if (!startDate && !endDate) {
-    return "Education";
-  }
-
-  const start = startDate ? formatDate(startDate) : null;
-  const end = endDate ? formatDate(endDate) : "Present";
-
-  if (!start) {
-    return end;
-  }
-
-  return `${start} — ${end}`;
-}
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    year: "numeric",
-  }).format(date);
 }

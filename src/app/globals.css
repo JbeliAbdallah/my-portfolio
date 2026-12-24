@@ -10,12 +10,67 @@
   --accent: #3b82f6;
 }
 
+/* Public site colours */
+:root {
+  --paper: #f5f8f7;
+  --surface: #ffffff;
+  --ink: #10211f;
+  --muted: #4a5c59;
+  --line: #ccd7d4;
+  --control: #7d918d;
+  --map: #dbe8e4;
+  --road: #ffffff;
+  --teal: #0b625d;
+  --teal-hover: #07403d;
+  --on-teal: #ffffff;
+  --band: #07403d;
+  --danger: #a3211a;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0d1716;
+  --surface: #14211f;
+  --ink: #e6efed;
+  --muted: #a6b8b4;
+  --line: #2c3f3b;
+  --control: #6f8580;
+  --map: #1a2e2b;
+  --road: #3c5651;
+  --teal: #63cbbf;
+  --teal-hover: #8adcd2;
+  --on-teal: #06201d;
+  --band: #0a3431;
+  --danger: #ffb0a8;
+}
+
+:root:has(.site) {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"]:has(.site) {
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Public site */
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-map: var(--map);
+  --color-teal: var(--teal);
+  --color-teal-hover: var(--teal-hover);
+  --color-on-teal: var(--on-teal);
+  --color-band: var(--band);
+  --color-danger: var(--danger);
+  --color-night: #10211f;
 }
 
 html {
@@ -30,4 +85,186 @@ body {
 
 section[id] {
   scroll-margin-top: 73px;
+}
+
+/* Public site. The admin area keeps its own dark theme. */
+body:has(.site) {
+  background: var(--paper);
+}
+
+.site {
+  font-family: var(--font-figtree), Arial, sans-serif;
+}
+
+.site :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+#teaching :focus-visible {
+  outline-color: #fff;
+}
+
+@layer components {
+  .button-primary,
+  .button-secondary,
+  .button-light {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    border: 1.5px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    font-weight: 600;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      translate 150ms;
+  }
+
+  .button-primary:hover,
+  .button-secondary:hover,
+  .button-light:hover {
+    translate: 0 -2px;
+  }
+
+  .button-primary {
+    background: var(--teal);
+    color: var(--on-teal);
+  }
+
+  .button-primary:hover {
+    background: var(--teal-hover);
+  }
+
+  .button-secondary {
+    border-color: var(--control);
+  }
+
+  .button-secondary:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .button-light {
+    background: #fff;
+    color: #07403d;
+  }
+
+  .button-light:hover {
+    background: #dbe8e4;
+  }
+
+  .text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .field {
+    width: 100%;
+    border: 1.5px solid var(--control);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    padding: 0.75rem 1rem;
+  }
+}
+
+.map-label {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--map);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 639px) {
+  .map-label {
+    font-size: 26px;
+  }
+}
+
+.route-line {
+  stroke-dasharray: 1;
+  animation: draw-route 700ms ease-out;
+}
+
+@keyframes draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .route-line {
+    animation: none;
+  }
+}
+
+.theme-sun,
+[data-theme="dark"] .theme-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-sun {
+  display: block;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rise-in > * {
+    animation: rise 500ms ease-out backwards;
+  }
+
+  .rise-in > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .rise-in > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .rise-in > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+
+  .fade-in {
+    animation: fade 700ms ease-out backwards;
+  }
+
+  /* Needs no JavaScript. Browsers without support just show the content. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 260px);
+    }
+  }
 }

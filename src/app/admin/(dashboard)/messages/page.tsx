@@ -77,7 +77,7 @@ export default async function MessagesPage({
                 </div>
 
                 <p className="mt-2 text-sm text-zinc-400">
-                  From: {message.name} — {message.email}
+                  From: {message.name} ({message.email})
                 </p>
 
                 <p className="mt-2 max-w-3xl truncate text-sm text-zinc-500">
