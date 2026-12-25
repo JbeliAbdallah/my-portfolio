@@ -72,6 +72,31 @@ export default function Competition() {
             ))}
           </ul>
         </RobotViewer>
+
+        <figure className="reveal mt-16 grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          {/* A phone held sideways, with a real screenshot of the app. */}
+          <div className="rounded-[1.1rem] bg-night p-1.5 ring-1 ring-line sm:rounded-[2rem] sm:p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/robots/elite-robotique-app.webp"
+              alt="Screenshot of the Elite Robotique app: arrows to drive the robot, a speed bar set to 80 % and a red button that stops everything."
+              width={1600}
+              height={735}
+              loading="lazy"
+              className="h-auto w-full rounded-[0.8rem] sm:rounded-[1.4rem]"
+            />
+          </div>
+          <figcaption>
+            <h3 className="text-2xl font-bold text-balance">
+              The app that drives the senior robots
+            </h3>
+            <p className="mt-3 text-lg leading-relaxed text-muted">
+              The player uses the Elite Robotique app on a phone. Each button
+              sends one letter over Bluetooth, for example F to go forward. The
+              ESP32 board reads it and moves the robot.
+            </p>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
