@@ -94,7 +94,7 @@ export const PARTS = {
    {
     "id": "esp",
     "name": "ESP32 board",
-    "text": "Receives one letter at a time from the phone over Bluetooth, for example F to go forward, and controls the motors and the servo.",
+    "text": "Receives one letter at a time from the Elite Robotique app over Bluetooth, for example F to go forward, and controls the motors and the servo.",
     "explode": [
      6,
      9,

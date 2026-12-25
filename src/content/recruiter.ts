@@ -71,7 +71,7 @@ export const competition = {
   robots: [
     {
       title: "3 senior soccer robots",
-      text: "3D-designed parts, an ESP32 board and L298N motor drivers, controlled over Bluetooth.",
+      text: "3D-designed parts, an ESP32 board and L298N motor drivers, controlled with the Elite Robotique app over Bluetooth.",
     },
     {
       title: "2 soccer robots",

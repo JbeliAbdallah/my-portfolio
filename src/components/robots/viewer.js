@@ -9,7 +9,7 @@ import { FIELD, GOALS_TO_WIN, Match, SPECS, Sumo } from "./sim.js";
 const ROBOTS = {
   senior: {
     name: "Senior soccer", count: "3 robots", kind: "soccer", wheel: 3.25, swing: 0.873,
-    intro: "A 3D printed body, an ESP32 and a servo that kicks. Driven from a phone over Bluetooth.",
+    intro: "A 3D printed body, an ESP32 and a servo that kicks. Driven with the Elite Robotique app over Bluetooth.",
     order: ["feet", "motors", "wheels", "body", "lid", "driver", "battery", "servo", "shooter", "esp", "wires"],
     callouts: ["shooter", "servo", "battery", "driver", "esp", "wheels", "motors", "body"],
     anchors: { body: [-6, 3.6, 8.9], motors: [-3.3, 4.2, -1], driver: [1.2, 7.6, -6.5] },
@@ -515,7 +515,7 @@ export function mountRobots(host, { assets = "./assets/" } = {}) {
     slow = damp(slow, 1, 1.6, dt);
     const r = game.robots[0];
     let text = "";
-    if (id === "senior") text = `Phone sends ${r.kickT < 0.45 ? "V" : r.input.f > 0 ? "F" : r.input.f < 0 ? "B" : r.input.t < 0 ? "L" : r.input.t > 0 ? "R" : "S"}`;
+    if (id === "senior") text = `App sends ${r.kickT < 0.45 ? "V" : r.input.f > 0 ? "F" : r.input.f < 0 ? "B" : r.input.t < 0 ? "L" : r.input.t > 0 ? "R" : "S"}`;
     else text = r.kickT < 0.45 ? "PS4: X" : `Wheels ${r.l}, ${r.r} %`;
     setHud(`${game.drive ? "You" : "Green"} ${game.score[0]}`, `${game.score[1]} ${game.drive ? "Robot" : "Orange"}`, text);
     if (game.winner >= 0 && ui.again !== true) { ui.again = true; ui.drive.textContent = "Play again"; }
