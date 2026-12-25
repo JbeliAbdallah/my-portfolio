@@ -6,6 +6,9 @@ const secret = new TextEncoder().encode(process.env.SESSION_SECRET);
 
 const COOKIE_NAME = "portfolio_session";
 
+// Change this after a password reset to end every existing session.
+const SESSION_VERSION = "2026-12-25";
+
 export type SessionPayload = {
   adminId: string;
   email: string;
@@ -15,6 +18,7 @@ export async function createSession(payload: SessionPayload) {
   const token = await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
+    .setAudience(SESSION_VERSION)
     .setExpirationTime("7d")
     .sign(secret);
 
@@ -38,7 +42,9 @@ export async function getSession(): Promise<SessionPayload | null> {
   }
 
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, {
+      audience: SESSION_VERSION,
+    });
 
     return {
       adminId: payload.adminId as string,
