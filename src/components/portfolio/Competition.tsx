@@ -33,6 +33,27 @@ export default function Competition() {
           ))}
         </dl>
 
+        <h3 className="mt-16 text-2xl font-bold">
+          How the robots are made and how they work
+        </h3>
+        <p className="mt-2 mb-6 max-w-2xl leading-relaxed text-muted">
+          A 72-second film with music. Each step is explained on screen.
+        </p>
+        {/* preload="none": the film is only downloaded when a visitor plays it. */}
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster="/videos/robots-film.webp"
+          width={1600}
+          height={900}
+          aria-label="Film about how the 7 robots are made and how they work"
+          className="block aspect-video h-auto w-full rounded-2xl bg-band"
+        >
+          <source src="/videos/robots-film.mp4" type="video/mp4" />
+          <a href="/videos/robots-film.mp4">Download the film</a>
+        </video>
+
         <h3 id="robots" className="mt-16 scroll-mt-24 text-2xl font-bold">
           The 7 robots I built
         </h3>
