@@ -24,7 +24,7 @@ const profile = {
   ].join("\n\n"),
   location: "Ksour Essef, Mahdia, Tunisia",
   email: "abdallahjbeli55@gmail.com",
-  avatarUrl: "/uploads/avatars/2653c244-88cd-43d7-943d-8ba2deb9c628.jpg",
+  avatarUrl: "/profile/abdallah-jbeli.webp",
 };
 
 const socialLinks = [

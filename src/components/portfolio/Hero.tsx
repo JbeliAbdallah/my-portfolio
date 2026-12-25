@@ -78,13 +78,12 @@ export default function Hero({
 
         {avatarUrl && (
           <div className="fade-in aspect-square overflow-hidden rounded-2xl bg-night md:aspect-[4/5]">
-            {/* Taller than its frame, so a waist-up photo shows head and shoulders. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={avatarUrl}
               alt={`Portrait of ${fullName}`}
               fetchPriority="high"
-              className="h-[158%] w-full object-cover object-top"
+              className="h-full w-full object-cover object-top"
             />
           </div>
         )}
