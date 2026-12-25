@@ -53,21 +53,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title: siteName,
       description,
       type: "website",
-      images: settings?.logoUrl
-        ? [
-            {
-              url: settings.logoUrl,
-              alt: siteName,
-            },
-          ]
-        : undefined,
+      url: "/",
     },
 
     twitter: {
       card: "summary_large_image",
       title: siteName,
       description,
-      images: settings?.logoUrl ? [settings.logoUrl] : undefined,
     },
   };
 }

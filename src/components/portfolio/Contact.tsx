@@ -51,7 +51,11 @@ export default function Contact({
           {contactError && (
             <ContactAlert
               type="error"
-              message="Your message was not sent. Check your email address and write at least 10 characters."
+              message={
+                contactError === "server"
+                  ? "Your message was not sent because of a problem on this site. Please use the email address on this page."
+                  : "Your message was not sent. Check your email address and write at least 10 characters."
+              }
             />
           )}
 
@@ -78,6 +82,15 @@ export default function Contact({
                 minLength={10}
                 maxLength={5000}
                 className="field"
+              />
+            </div>
+            <div hidden>
+              <label htmlFor="website">Leave this empty</label>
+              <input
+                id="website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
               />
             </div>
             <ContactSubmitButton />
