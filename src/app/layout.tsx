@@ -43,11 +43,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
     description,
 
-    icons: settings?.faviconUrl
-      ? {
-          icon: settings.faviconUrl,
-        }
-      : undefined,
+    icons: {
+      icon: settings?.faviconUrl || "/icon.png",
+      apple: "/apple-icon.png",
+    },
 
     openGraph: {
       title: siteName,
