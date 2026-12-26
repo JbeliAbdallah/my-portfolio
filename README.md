@@ -109,6 +109,8 @@ docs/              Guides
 - [Project guide](docs/PROJECT-GUIDE.md): how everything works, explained step by step
 - [Test scenarios](docs/TEST-SCENARIOS.md): how to check every feature by hand
 
+- [Starter project](examples/starter): a small version, to build your own portfolio from
+
 ## Put it online
 
 1. Push the project to GitHub and import it in [Vercel](https://vercel.com/new).

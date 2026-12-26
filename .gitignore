@@ -45,3 +45,6 @@ next-env.d.ts
 
 # CV source, kept private
 /cv
+
+# Tutorial video project and renders
+/video
