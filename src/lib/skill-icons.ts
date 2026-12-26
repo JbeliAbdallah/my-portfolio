@@ -27,8 +27,6 @@ import {
   SiPostman,
 } from "react-icons/si";
 
-import { FaCode } from "react-icons/fa";
-
 export const skillIcons = {
   nextdotjs: SiNextdotjs,
   react: SiReact,
@@ -58,12 +56,11 @@ export const skillIcons = {
   postman: SiPostman,
 } as const;
 
-export type SkillIconName = keyof typeof skillIcons;
-
+/** The icon of a skill, or null when it has none. */
 export function getSkillIcon(name: string | null) {
-  if (!name) return FaCode;
-
-  return skillIcons[name as SkillIconName] ?? FaCode;
+  return name && name in skillIcons
+    ? skillIcons[name as keyof typeof skillIcons]
+    : null;
 }
 
 export const skillIconOptions = [

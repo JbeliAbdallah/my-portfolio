@@ -2,37 +2,33 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { createSession } from "@/lib/auth";
+import { text } from "@/lib/form-data";
+import { prisma } from "@/lib/prisma";
 
-export async function login(formData: FormData) {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+// Compared when the email is unknown, so both cases take the same time and
+// nobody can find out which addresses exist.
+const UNKNOWN_USER_HASH = bcrypt.hashSync("no account uses this", 12);
 
-  const password = String(formData.get("password") ?? "");
+export type LoginState = { error?: string };
 
-  if (!email || !password) {
-    redirect("/admin/login?error=Please enter your email and password.");
+export async function login(
+  _state: LoginState,
+  form: FormData,
+): Promise<LoginState> {
+  const email = text(form, "email").trim().toLowerCase();
+  const password = text(form, "password");
+
+  const admin = await prisma.admin.findUnique({ where: { email } });
+  const isCorrect = await bcrypt.compare(
+    password,
+    admin?.passwordHash ?? UNKNOWN_USER_HASH,
+  );
+
+  if (!admin || !isCorrect) {
+    return { error: "The email or password is wrong." };
   }
 
-  const admin = await prisma.admin.findUnique({
-    where: { email },
-  });
-
-  if (!admin) {
-    redirect("/admin/login?error=Invalid email or password.");
-  }
-
-  const passwordIsValid = await bcrypt.compare(password, admin.passwordHash);
-
-  if (!passwordIsValid) {
-    redirect("/admin/login?error=Invalid email or password.");
-  }
-  await createSession({
-    adminId: admin.id,
-    email: admin.email,
-  });
-
+  await createSession({ adminId: admin.id, email: admin.email });
   redirect("/admin");
 }

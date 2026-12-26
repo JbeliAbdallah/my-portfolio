@@ -1,31 +1,24 @@
 import { z } from "zod";
+import {
+  displayOrder,
+  endsBeforeStart,
+  optionalDate,
+  optionalText,
+  requiredText,
+} from "./fields";
 
-export const educationSchema = z.object({
-  institution: z.string().trim().min(2).max(150),
-
-  degree: z.string().trim().min(2).max(150),
-
-  field: z
-    .string()
-    .trim()
-    .max(150)
-    .or(z.literal(""))
-    .transform((value) => (value === "" ? null : value)),
-
-  description: z
-    .string()
-    .trim()
-    .max(5000)
-    .or(z.literal(""))
-    .transform((value) => (value === "" ? null : value)),
-
-  startDate: z.date().nullable(),
-
-  endDate: z.date().nullable(),
-
-  order: z.number().int().min(0).max(9999),
-
-  isVisible: z.boolean(),
-});
-
-export type EducationInput = z.infer<typeof educationSchema>;
+export const educationSchema = z
+  .object({
+    institution: requiredText("School", 2, 150),
+    degree: requiredText("Degree", 2, 150),
+    field: optionalText("Field of study", 150),
+    description: optionalText("Description", 5000),
+    startDate: optionalDate("Start date"),
+    endDate: optionalDate("End date"),
+    order: displayOrder,
+    isVisible: z.boolean(),
+  })
+  .refine((entry) => !endsBeforeStart(entry), {
+    path: ["endDate"],
+    error: "The end date is before the start date.",
+  });

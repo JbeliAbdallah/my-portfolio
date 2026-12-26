@@ -1,82 +1,57 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth";
+import { remove, save, type FormState } from "@/lib/admin-actions";
+import { checked, date, number, text } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
 import { experienceSchema } from "@/lib/validation/experience";
-import { validate } from "@/lib/validation/validate";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
-function getExperienceData(formData: FormData) {
-  const endDate = String(formData.get("endDate") ?? "").trim();
+const readExperience = (form: FormData) => ({
+  company: text(form, "company"),
+  position: text(form, "position"),
+  description: text(form, "description"),
+  location: text(form, "location"),
+  startDate: date(form, "startDate"),
+  // A current job has no end date, even if one was left in the field.
+  endDate: checked(form, "isCurrent") ? null : date(form, "endDate"),
+  isCurrent: checked(form, "isCurrent"),
+  order: number(form, "order"),
+  isVisible: checked(form, "isVisible"),
+});
 
-  return validate(experienceSchema, {
-    company: String(formData.get("company") ?? ""),
-    position: String(formData.get("position") ?? ""),
-    description: String(formData.get("description") ?? ""),
-    location: String(formData.get("location") ?? ""),
-    startDate: new Date(String(formData.get("startDate"))),
-    endDate: endDate ? new Date(endDate) : null,
-    isCurrent: formData.get("isCurrent") === "on",
-    order: Number(formData.get("order") ?? 0),
-    isVisible: formData.get("isVisible") === "on",
+export async function createExperience(_state: FormState, form: FormData) {
+  return save({
+    schema: experienceSchema,
+    values: readExperience(form),
+    write: async (data) =>
+      prisma.experience.create({
+        data,
+      }),
+    returnTo: "/admin/experience",
+    notice: "created",
   });
 }
 
-export async function createExperience(formData: FormData) {
-  await requireAdmin();
-
-  const result = getExperienceData(formData);
-
-  if (!result.success) {
-    redirect(`/admin/experience/new?error=${encodeURIComponent(result.error)}`);
-  }
-
-  await prisma.experience.create({
-    data: result.data,
+export async function updateExperience(
+  id: string,
+  _state: FormState,
+  form: FormData,
+) {
+  return save({
+    schema: experienceSchema,
+    values: readExperience(form),
+    write: async (data) =>
+      prisma.experience.update({
+        where: { id },
+        data,
+      }),
+    returnTo: "/admin/experience",
+    notice: "updated",
   });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/experience");
-
-  redirect("/admin/experience?created=true");
-}
-
-export async function updateExperience(id: string, formData: FormData) {
-  await requireAdmin();
-
-  const result = getExperienceData(formData);
-
-  if (!result.success) {
-    redirect(
-      `/admin/experience/${id}/edit?error=${encodeURIComponent(result.error)}`,
-    );
-  }
-
-  await prisma.experience.update({
-    where: { id },
-    data: result.data,
-  });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/experience");
-
-  redirect("/admin/experience?updated=true");
 }
 
 export async function deleteExperience(id: string) {
-  await requireAdmin();
-
-  try {
-    await prisma.experience.delete({
-      where: { id },
-    });
-
-    revalidatePath("/admin");
-    revalidatePath("/admin/experience");
-  } catch {
-    redirect("/admin/experience?error=delete");
-  }
-
-  redirect("/admin/experience?deleted=true");
+  return remove(
+    () => prisma.experience.delete({ where: { id } }),
+    "/admin/experience",
+  );
 }

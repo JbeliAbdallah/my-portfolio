@@ -1,33 +1,25 @@
 import { z } from "zod";
+import {
+  displayOrder,
+  endsBeforeStart,
+  optionalDate,
+  optionalText,
+  requiredText,
+} from "./fields";
 
-export const experienceSchema = z.object({
-  company: z.string().trim().min(2).max(150),
-
-  position: z.string().trim().min(2).max(150),
-
-  description: z
-    .string()
-    .trim()
-    .max(5000)
-    .or(z.literal(""))
-    .transform((value) => (value === "" ? null : value)),
-
-  location: z
-    .string()
-    .trim()
-    .max(150)
-    .or(z.literal(""))
-    .transform((value) => (value === "" ? null : value)),
-
-  startDate: z.date(),
-
-  endDate: z.date().nullable(),
-
-  isCurrent: z.boolean(),
-
-  order: z.number().int().min(0).max(9999),
-
-  isVisible: z.boolean(),
-});
-
-export type ExperienceInput = z.infer<typeof experienceSchema>;
+export const experienceSchema = z
+  .object({
+    company: requiredText("Company", 2, 150),
+    position: requiredText("Position", 2, 150),
+    description: optionalText("Description", 5000),
+    location: optionalText("Location", 150),
+    startDate: z.date("Enter the start date."),
+    endDate: optionalDate("End date"),
+    isCurrent: z.boolean(),
+    order: displayOrder,
+    isVisible: z.boolean(),
+  })
+  .refine((entry) => !endsBeforeStart(entry), {
+    path: ["endDate"],
+    error: "The end date is before the start date.",
+  });

@@ -105,7 +105,7 @@ export default async function Home({
   ].filter((link) => link !== false);
 
   return (
-    <div className="site min-h-screen bg-paper text-ink">
+    <div>
       <Navbar
         siteName={siteName}
         logoUrl={settings?.logoUrl ?? null}

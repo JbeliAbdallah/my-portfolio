@@ -1,60 +1,35 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth";
+import { save, type FormState } from "@/lib/admin-actions";
+import { text } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
-import { saveUploadedFile } from "@/lib/upload";
+import { readFileField } from "@/lib/upload";
 import { profileSchema } from "@/lib/validation/profile";
-import { validate } from "@/lib/validation/validate";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
-function getProfileData(formData: FormData) {
-  return validate(profileSchema, {
-    fullName: String(formData.get("fullName") ?? ""),
-    headline: String(formData.get("headline") ?? ""),
-    bio: String(formData.get("bio") ?? ""),
-    location: String(formData.get("location") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    phone: String(formData.get("phone") ?? ""),
+export async function saveProfile(_state: FormState, form: FormData) {
+  return save({
+    schema: profileSchema,
+    values: {
+      fullName: text(form, "fullName"),
+      headline: text(form, "headline"),
+      bio: text(form, "bio"),
+      location: text(form, "location"),
+      email: text(form, "email"),
+      phone: text(form, "phone"),
+    },
+    write: async (values) => {
+      const data = {
+        ...values,
+        avatarUrl: await readFileField(form, "avatar", "avatars"),
+        cvUrl: await readFileField(form, "cv", "cv", "pdf"),
+      };
+      const profile = await prisma.profile.findFirst();
+
+      return profile
+        ? prisma.profile.update({ where: { id: profile.id }, data })
+        : prisma.profile.create({ data });
+    },
+    returnTo: "/admin/profile",
+    notice: "saved",
   });
-}
-
-export async function saveProfile(formData: FormData) {
-  await requireAdmin();
-
-  const result = getProfileData(formData);
-
-  if (!result.success) {
-    redirect(`/admin/profile?error=${encodeURIComponent(result.error)}`);
-  }
-
-  const avatar = formData.get("avatar") as File | null;
-  const avatarUrl = await saveUploadedFile(avatar, "avatars");
-
-  const cv = formData.get("cv") as File | null;
-  const cvUrl = await saveUploadedFile(cv, "cv", [".pdf"]);
-
-  const existingProfile = await prisma.profile.findFirst();
-
-  const data = {
-    ...result.data,
-    ...(avatarUrl && { avatarUrl }),
-    ...(cvUrl && { cvUrl }),
-  };
-
-  if (existingProfile) {
-    await prisma.profile.update({
-      where: { id: existingProfile.id },
-      data,
-    });
-  } else {
-    await prisma.profile.create({
-      data,
-    });
-  }
-
-  revalidatePath("/");
-  revalidatePath("/admin/profile");
-
-  redirect("/admin/profile?saved=true");
 }

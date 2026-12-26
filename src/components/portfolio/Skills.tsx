@@ -37,7 +37,7 @@ export default function Skills({ skills }: SkillsProps) {
               <dd>
                 <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5">
                   {items.map((skill) => {
-                    const Icon = skill.icon ? getSkillIcon(skill.icon) : null;
+                    const Icon = getSkillIcon(skill.icon);
 
                     return (
                       <li

@@ -1,90 +1,59 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth";
+import { remove, save, type FormState } from "@/lib/admin-actions";
+import { checked, text } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
+import { readFileField } from "@/lib/upload";
 import { courseSchema } from "@/lib/validation/course";
-import { validate } from "@/lib/validation/validate";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { saveUploadedFile } from "@/lib/upload";
 
-function getCourseData(formData: FormData) {
-  return validate(courseSchema, {
-    title: String(formData.get("title") ?? ""),
-    slug: String(formData.get("slug") ?? ""),
-    description: String(formData.get("description") ?? ""),
-    imageUrl: String(formData.get("imageUrl") ?? ""),
-    courseUrl: String(formData.get("courseUrl") ?? ""),
-    isPublished: formData.get("isPublished") === "on",
+const readCourse = (form: FormData) => ({
+  title: text(form, "title"),
+  slug: text(form, "slug"),
+  description: text(form, "description"),
+  courseUrl: text(form, "courseUrl"),
+  isPublished: checked(form, "isPublished"),
+});
+
+export async function createCourse(_state: FormState, form: FormData) {
+  return save({
+    schema: courseSchema,
+    values: readCourse(form),
+    write: async (data) =>
+      prisma.course.create({
+        data: {
+          ...data,
+          imageUrl: await readFileField(form, "image", "courses"),
+        },
+      }),
+    returnTo: "/admin/courses",
+    notice: "created",
   });
 }
 
-export async function createCourse(formData: FormData) {
-  await requireAdmin();
-
-  const result = getCourseData(formData);
-
-  if (!result.success) {
-    redirect(`/admin/courses/new?error=${encodeURIComponent(result.error)}`);
-  }
-
-  const image = formData.get("image") as File | null;
-  const imageUrl = await saveUploadedFile(image, "courses");
-
-  await prisma.course.create({
-    data: {
-      ...result.data,
-      ...(imageUrl && { imageUrl }),
-    },
+export async function updateCourse(
+  id: string,
+  _state: FormState,
+  form: FormData,
+) {
+  return save({
+    schema: courseSchema,
+    values: readCourse(form),
+    write: async (data) =>
+      prisma.course.update({
+        where: { id },
+        data: {
+          ...data,
+          imageUrl: await readFileField(form, "image", "courses"),
+        },
+      }),
+    returnTo: "/admin/courses",
+    notice: "updated",
   });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/courses");
-
-  redirect("/admin/courses?created=true");
-}
-
-export async function updateCourse(id: string, formData: FormData) {
-  await requireAdmin();
-
-  const result = getCourseData(formData);
-
-  if (!result.success) {
-    redirect(
-      `/admin/courses/${id}/edit?error=${encodeURIComponent(result.error)}`,
-    );
-  }
-
-  const image = formData.get("image") as File | null;
-  const imageUrl = await saveUploadedFile(image, "courses");
-
-  await prisma.course.update({
-    where: { id },
-    data: {
-      ...result.data,
-      ...(imageUrl && { imageUrl }),
-    },
-  });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/courses");
-
-  redirect("/admin/courses?updated=true");
 }
 
 export async function deleteCourse(id: string) {
-  await requireAdmin();
-
-  try {
-    await prisma.course.delete({
-      where: { id },
-    });
-
-    revalidatePath("/admin");
-    revalidatePath("/admin/courses");
-  } catch {
-    redirect("/admin/courses?error=delete");
-  }
-
-  redirect("/admin/courses?deleted=true");
+  return remove(
+    () => prisma.course.delete({ where: { id } }),
+    "/admin/courses",
+  );
 }

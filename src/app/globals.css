@@ -1,17 +1,9 @@
 @import "tailwindcss";
 
+/* Colours of the website and the admin */
 :root {
-  --background: #06141b;
-  --surface: #11212d;
-  --surface-2: #253745;
-  --border: #4a5c6a;
-  --foreground: #ccd0cf;
-  --muted: #9ba8ab;
-  --accent: #3b82f6;
-}
+  color-scheme: light;
 
-/* Public site colours */
-:root {
   --paper: #f5f8f7;
   --surface: #ffffff;
   --ink: #10211f;
@@ -28,6 +20,8 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --paper: #0d1716;
   --surface: #14211f;
   --ink: #e6efed;
@@ -43,28 +37,16 @@
   --danger: #ffb0a8;
 }
 
-:root:has(.site) {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"]:has(.site) {
-  color-scheme: dark;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-figtree);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
-  /* Public site */
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-map: var(--map);
+  --color-control: var(--control);
   --color-teal: var(--teal);
   --color-teal-hover: var(--teal-hover);
   --color-on-teal: var(--on-teal);
@@ -78,25 +60,16 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-figtree), Arial, sans-serif;
 }
 
 section[id] {
   scroll-margin-top: 73px;
 }
 
-/* Public site. The admin area keeps its own dark theme. */
-body:has(.site) {
-  background: var(--paper);
-}
-
-.site {
-  font-family: var(--font-figtree), Arial, sans-serif;
-}
-
-.site :focus-visible {
+:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
@@ -108,6 +81,7 @@ body:has(.site) {
 @layer components {
   .button-primary,
   .button-secondary,
+  .button-danger,
   .button-light {
     display: inline-flex;
     min-height: 3rem;
@@ -144,6 +118,16 @@ body:has(.site) {
   .button-secondary:hover {
     border-color: var(--teal);
     color: var(--teal);
+  }
+
+  .button-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .button-danger:hover {
+    background: var(--danger);
+    color: var(--surface);
   }
 
   .button-light {

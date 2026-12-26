@@ -1,104 +1,64 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import DeleteButton from "@/components/admin/DeleteButton";
+import PageHeader from "@/components/admin/PageHeader";
+import { requireAdmin } from "@/lib/auth";
+import { formatDateTime } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { deleteMessage, markMessageAsUnread } from "../actions";
+
+export const metadata = { title: "Message" };
 
 export default async function MessagePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
+
   const { id } = await params;
+  const message = await prisma.contactMessage.findUnique({ where: { id } });
 
-  const message = await prisma.contactMessage.findUnique({
-    where: { id },
-  });
-
-  if (!message) {
-    notFound();
-  }
+  if (!message) notFound();
 
   if (!message.isRead) {
     await prisma.contactMessage.update({
-      where: { id: message.id },
+      where: { id },
       data: { isRead: true },
     });
-
-    message.isRead = true;
   }
 
-  const replySubject = encodeURIComponent(`Re: ${message.subject}`);
-
-  const replyUrl = `mailto:${message.email}?subject=${replySubject}`;
+  const subject = message.subject || "No subject";
+  const reply = `mailto:${message.email}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
 
   return (
-    <div className="max-w-4xl">
-      <Link
-        href="/admin/messages"
-        className="text-sm text-zinc-400 hover:text-white"
-      >
-        ← Back to messages
-      </Link>
-
-      <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
-        <div className="border-b border-zinc-800 pb-6">
-          <h1 className="text-3xl font-bold">{message.subject}</h1>
-
-          <div className="mt-4 space-y-2 text-sm text-zinc-400">
-            <p>
-              <span className="text-zinc-500">From:</span> {message.name}
-            </p>
-
-            <p>
-              <span className="text-zinc-500">Email:</span>{" "}
-              <a
-                href={`mailto:${message.email}`}
-                className="text-white hover:underline"
-              >
-                {message.email}
-              </a>
-            </p>
-
-            <p>
-              <span className="text-zinc-500">Received:</span>{" "}
-              {message.createdAt.toLocaleString()}
-            </p>
-          </div>
-        </div>
-
-        <div className="py-8">
-          <p className="whitespace-pre-wrap leading-7 text-zinc-300">
-            {message.message}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-6">
-          <a
-            href={replyUrl}
-            className="rounded-lg bg-white px-5 py-3 font-medium text-black hover:bg-zinc-200"
-          >
+    <>
+      <PageHeader
+        title={subject}
+        back={{ href: "/admin/messages", label: "Back to messages" }}
+      />
+      <article className="max-w-3xl rounded-2xl border border-line bg-surface p-5 sm:p-8">
+        <p className="font-bold">{message.name}</p>
+        <a href={`mailto:${message.email}`} className="text-link break-all">
+          {message.email}
+        </a>
+        <p className="text-sm text-muted">
+          {formatDateTime(message.createdAt)}
+        </p>
+        <p className="my-8 leading-relaxed break-words whitespace-pre-wrap">
+          {message.message}
+        </p>
+        <div className="flex flex-wrap gap-3 border-t border-line pt-6">
+          <a href={reply} className="button-primary">
             Reply by email
           </a>
-
-          <form action={markMessageAsUnread.bind(null, message.id)}>
-            <button
-              type="submit"
-              className="rounded-lg border border-zinc-700 px-5 py-3 text-sm hover:bg-zinc-800"
-            >
+          <form action={markMessageAsUnread.bind(null, id)}>
+            <button type="submit" className="button-secondary">
               Mark as unread
             </button>
           </form>
-
-          <form action={deleteMessage.bind(null, message.id)}>
-            <button
-              type="submit"
-              className="rounded-lg border border-red-900 px-5 py-3 text-sm text-red-400 hover:bg-red-950"
-            >
-              Delete message
-            </button>
-          </form>
+          <DeleteButton name={subject} action={deleteMessage.bind(null, id)} />
         </div>
-      </div>
-    </div>
+      </article>
+    </>
   );
 }

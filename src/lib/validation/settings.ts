@@ -1,23 +1,7 @@
 import { z } from "zod";
+import { optionalText, requiredText } from "./fields";
 
 export const settingsSchema = z.object({
-  siteName: z.string().trim().min(2).max(100),
-
-  siteDescription: z
-    .string()
-    .trim()
-    .max(5000)
-    .or(z.literal(""))
-    .transform((value) => (value === "" ? null : value)),
-
-  logoUrl: z
-    .union([z.url(), z.literal("")])
-    .optional()
-    .transform((value) => (value === "" || value === undefined ? null : value)),
-
-  faviconUrl: z
-    .union([z.url(), z.literal("")])
-    .optional()
-    .transform((value) => (value === "" || value === undefined ? null : value)),
+  siteName: requiredText("Site name", 2, 100),
+  siteDescription: optionalText("Site description", 500),
 });
-export type SettingsInput = z.infer<typeof settingsSchema>;

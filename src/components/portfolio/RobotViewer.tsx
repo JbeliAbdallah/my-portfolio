@@ -46,7 +46,9 @@ export default function RobotViewer({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={state === "failed" ? undefined : "min-h-[62rem] lg:min-h-[55rem]"}
+      className={
+        state === "failed" ? undefined : "min-h-[62rem] lg:min-h-[55rem]"
+      }
     >
       <div ref={host} />
       {state !== "ready" && children}

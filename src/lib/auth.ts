@@ -2,7 +2,16 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-const secret = new TextEncoder().encode(process.env.SESSION_SECRET);
+/** The key that signs the login cookie. Without it nobody can sign in. */
+function getSecret() {
+  const secret = process.env.SESSION_SECRET;
+
+  if (!secret) {
+    throw new Error("SESSION_SECRET is not set.");
+  }
+
+  return new TextEncoder().encode(secret);
+}
 
 const COOKIE_NAME = "portfolio_session";
 
@@ -20,7 +29,7 @@ export async function createSession(payload: SessionPayload) {
     .setIssuedAt()
     .setAudience(SESSION_VERSION)
     .setExpirationTime("7d")
-    .sign(secret);
+    .sign(getSecret());
 
   const cookieStore = await cookies();
 
@@ -42,7 +51,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   }
 
   try {
-    const { payload } = await jwtVerify(token, secret, {
+    const { payload } = await jwtVerify(token, getSecret(), {
       audience: SESSION_VERSION,
     });
 
@@ -55,6 +64,10 @@ export async function getSession(): Promise<SessionPayload | null> {
   }
 }
 
+/**
+ * Sends visitors who are not signed in to the login page. Every admin page and
+ * action calls it, because a layout is not checked again on each navigation.
+ */
 export async function requireAdmin() {
   const session = await getSession();
 

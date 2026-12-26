@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
-import { Figtree, Geist, Geist_Mono } from "next/font/google";
+import { Figtree } from "next/font/google";
+import ThemeScript from "@/components/ui/ThemeScript";
 import { prisma } from "@/lib/prisma";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const figtree = Figtree({
   variable: "--font-figtree",
@@ -63,16 +54,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Runs before the first paint, so the page never flashes the wrong theme.
-const themeScript = `(() => {
-  let theme;
-  try { theme = localStorage.getItem("theme"); } catch {}
-  if (theme !== "light" && theme !== "dark") {
-    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  document.documentElement.dataset.theme = theme;
-})()`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -82,12 +63,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${figtree.variable} h-full antialiased`}
+      className={`${figtree.variable} antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

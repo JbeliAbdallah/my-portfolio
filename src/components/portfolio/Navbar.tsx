@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 type NavbarProps = {
   siteName: string;

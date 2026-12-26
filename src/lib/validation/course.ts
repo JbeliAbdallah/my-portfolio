@@ -1,26 +1,10 @@
 import { z } from "zod";
+import { optionalUrl, requiredText, slug } from "./fields";
 
 export const courseSchema = z.object({
-  title: z.string().trim().min(2).max(100),
-
-  slug: z
-    .string()
-    .trim()
-    .min(2)
-    .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug format."),
-
-  description: z.string().trim().min(10).max(5000),
-
-  imageUrl: z
-    .union([z.url(), z.literal("")])
-    .transform((value) => (value === "" ? null : value)),
-
-  courseUrl: z
-    .union([z.url(), z.literal("")])
-    .transform((value) => (value === "" ? null : value)),
-
+  title: requiredText("Title", 2, 100),
+  slug,
+  description: requiredText("Description", 10, 5000),
+  courseUrl: optionalUrl("Course link"),
   isPublished: z.boolean(),
 });
-
-export type CourseInput = z.infer<typeof courseSchema>;

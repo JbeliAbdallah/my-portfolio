@@ -1,96 +1,62 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth";
+import { remove, save, type FormState } from "@/lib/admin-actions";
+import { checked, list, text } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
+import { readFileField } from "@/lib/upload";
 import { projectSchema } from "@/lib/validation/project";
-import { validate } from "@/lib/validation/validate";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { saveUploadedFile } from "@/lib/upload";
 
-function getProjectData(formData: FormData) {
-  return validate(projectSchema, {
-    title: String(formData.get("title") ?? ""),
-    slug: String(formData.get("slug") ?? ""),
-    description: String(formData.get("description") ?? ""),
-    imageUrl: String(formData.get("imageUrl") ?? ""),
-    liveUrl: String(formData.get("liveUrl") ?? ""),
-    githubUrl: String(formData.get("githubUrl") ?? ""),
-    technologies: String(formData.get("technologies") ?? "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean),
-    featured: formData.get("featured") === "on",
-    isVisible: formData.get("isVisible") === "on",
+const readProject = (form: FormData) => ({
+  title: text(form, "title"),
+  slug: text(form, "slug"),
+  description: text(form, "description"),
+  liveUrl: text(form, "liveUrl"),
+  githubUrl: text(form, "githubUrl"),
+  technologies: list(form, "technologies"),
+  featured: checked(form, "featured"),
+  isVisible: checked(form, "isVisible"),
+});
+
+export async function createProject(_state: FormState, form: FormData) {
+  return save({
+    schema: projectSchema,
+    values: readProject(form),
+    write: async (data) =>
+      prisma.project.create({
+        data: {
+          ...data,
+          imageUrl: await readFileField(form, "image", "projects"),
+        },
+      }),
+    returnTo: "/admin/projects",
+    notice: "created",
   });
 }
 
-export async function createProject(formData: FormData) {
-  await requireAdmin();
-
-  const result = getProjectData(formData);
-
-  if (!result.success) {
-    redirect(`/admin/projects/new?error=${encodeURIComponent(result.error)}`);
-  }
-
-  const image = formData.get("image") as File | null;
-  const imageUrl = await saveUploadedFile(image, "projects");
-
-  await prisma.project.create({
-    data: {
-      ...result.data,
-      ...(imageUrl && { imageUrl }),
-    },
+export async function updateProject(
+  id: string,
+  _state: FormState,
+  form: FormData,
+) {
+  return save({
+    schema: projectSchema,
+    values: readProject(form),
+    write: async (data) =>
+      prisma.project.update({
+        where: { id },
+        data: {
+          ...data,
+          imageUrl: await readFileField(form, "image", "projects"),
+        },
+      }),
+    returnTo: "/admin/projects",
+    notice: "updated",
   });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/projects");
-
-  redirect("/admin/projects?created=true");
-}
-
-export async function updateProject(id: string, formData: FormData) {
-  await requireAdmin();
-
-  const result = getProjectData(formData);
-
-  if (!result.success) {
-    redirect(
-      `/admin/projects/${id}/edit?error=${encodeURIComponent(result.error)}`,
-    );
-  }
-
-  const image = formData.get("image") as File | null;
-  const imageUrl = await saveUploadedFile(image, "projects");
-
-  await prisma.project.update({
-    where: { id },
-    data: {
-      ...result.data,
-      ...(imageUrl && { imageUrl }),
-    },
-  });
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/projects");
-
-  redirect("/admin/projects?updated=true");
 }
 
 export async function deleteProject(id: string) {
-  await requireAdmin();
-
-  try {
-    await prisma.project.delete({
-      where: { id },
-    });
-
-    revalidatePath("/admin");
-    revalidatePath("/admin/projects");
-  } catch {
-    redirect("/admin/projects?error=delete");
-  }
-
-  redirect("/admin/projects?deleted=true");
+  return remove(
+    () => prisma.project.delete({ where: { id } }),
+    "/admin/projects",
+  );
 }
