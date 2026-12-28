@@ -15,7 +15,7 @@ const log = (action: string, what: string) =>
   console.log(`${action.padEnd(6)} ${what}`);
 
 const profile = {
-  fullName: "Abdallah Jbeli",
+  fullName: "Abdallah Jebali",
   headline: "Full-stack web developer working with React, Next.js and Node.js",
   bio: [
     "I build web applications from the database to the interface, and I teach programming and robotics.",
@@ -24,7 +24,7 @@ const profile = {
   ].join("\n\n"),
   location: "Ksour Essef, Mahdia, Tunisia",
   email: "abdallahjbeli55@gmail.com",
-  avatarUrl: "/profile/abdallah-jbeli.webp",
+  avatarUrl: "/profile/abdallah-jebali.webp",
 };
 
 const socialLinks = [
@@ -222,7 +222,7 @@ async function main() {
       data: {
         siteName: profile.fullName,
         siteDescription:
-          "Abdallah Jbeli is a full-stack web developer in Tunisia working with React, Next.js and Node.js.",
+          "Abdallah Jebali is a full-stack web developer in Tunisia working with React, Next.js and Node.js.",
       },
     });
     log("added", "site settings");

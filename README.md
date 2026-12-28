@@ -1,6 +1,6 @@
-# Abdallah Jbeli, portfolio
+# Abdallah Jebali, portfolio
 
-The portfolio of Abdallah Jbeli, a full-stack web developer from Tunisia, with a private admin to manage its content.
+The portfolio of Abdallah Jebali, a full-stack web developer from Tunisia, with a private admin to manage its content.
 
 **Live site:** [abdallah-jbeli.vercel.app](https://abdallah-jbeli.vercel.app)
 
